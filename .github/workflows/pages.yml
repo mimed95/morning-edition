@@ -30,6 +30,18 @@ jobs:
             README.md
           sparse-checkout-cone-mode: false
 
+      - name: Index the editions included in this deployment
+        run: |
+          python3 - <<'PY'
+          import json, re
+          from pathlib import Path
+          pattern = r'(?:\d{4}-\d{2}-\d{2}(?:-tech)?|\d{4}-\d{2}-vita)\.html'
+          names = sorted(p.name for p in Path('magazines').glob('*.html') if re.fullmatch(pattern, p.name))
+          if not names:
+              raise SystemExit('No editions found in Pages checkout')
+          Path('editions.json').write_text(json.dumps(names), encoding='utf-8')
+          PY
+
       - name: Setup Pages
         uses: actions/configure-pages@v4
 

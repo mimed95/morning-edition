@@ -290,10 +290,13 @@
       listEl.appendChild(a);
     }
 
-    fetch('https://api.github.com/repos/mimed95/morning-edition/contents/magazines')
-      .then(r => r.json())
+    fetch('./editions.json')
+      .then(r => {
+        if (!r.ok) throw new Error('Edition archive unavailable');
+        return r.json();
+      })
       .then(files => {
-        const all = files.filter(f => f.name.endsWith('.html')).sort().reverse();
+        const all = files.map(name => ({ name })).sort((a, b) => b.name.localeCompare(a.name));
 
         const hnFiles = all.filter(f => !f.name.includes('-tech') && !f.name.includes('-vita'));
         const techFiles = all.filter(f => f.name.includes('-tech'));
